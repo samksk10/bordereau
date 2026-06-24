@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bon d'Autorisation de Paiement — UPN</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .receipt {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .top {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .top img {
+            width: 56px;
+            height: 56px;
+            margin-bottom: 8px;
+        }
+
+        .state {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        .min {
+            font-size: 9px;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .univ {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .title-box {
+            border: 1.5px solid #000;
+            padding: 10px 12px;
+            margin: 12px 0;
+        }
+
+        .title-box p {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .ref-bar {
+            background: #000;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            margin: 10px 0;
+        }
+
+        .ref-bar .lbl {
+            font-size: 10px;
+        }
+
+        .ref-bar .val {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .fields table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .fields td {
+            padding: 5px 0;
+            font-size: 11px;
+        }
+
+        .fields td:first-child {
+            color: #555;
+            text-transform: uppercase;
+            font-size: 9.5px;
+            letter-spacing: .04em;
+        }
+
+        .fields td:last-child {
+            text-align: right;
+            font-weight: 700;
+        }
+
+        hr {
+            border: none;
+            border-top: .5px solid #bbb;
+            margin: 8px 0;
+        }
+
+        .info-table {
+            width: 100%;
+            font-size: 10px;
+        }
+
+        .info-table td {
+            padding: 3px 0;
+            vertical-align: top;
+        }
+
+        .info-table td:last-child {
+            text-align: right;
+            font-weight: 600;
+            font-size: 9.5px;
+            max-width: 55%;
+        }
+
+        .montant {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding: 5px 0;
+        }
+
+        .montant .mv {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .qr-zone {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .qr-frame {
+            background: #cef;
+            padding: 8px;
+        }
+
+        .foot {
+            height: 4px;
+            background: #000;
+            border-radius: 2px;
+            margin-top: 14px;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            @page {
+                size: A4;
+                margin: 20mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="receipt" id="receipt">
+        <div class="top">
+            <img src="./assets/upn-logo.png" alt="Logo UPN" />
+            <div class="state">REPUBLIQUE DEMOCRATIQUE DU CONGO</div>
+            <div class="min">MINISTERE DE L'ENSEIGNEMENT SUPERIEUR ET UNIVERSITAIRE</div>
+            <div class="univ">UNIVERSITÉ PÉDAGOGIQUE NATIONALE</div>
+        </div>
+
+        <div class="title-box">
+            <p>BON D'AUTORISATION DE PAIEMENT</p>
+        </div>
+
+        <div class="ref-bar">
+            <span class="lbl">No. REF</span>
+            <span class="val" id="d-ref">237-93D-EF2-06</span>
+        </div>
+
+        <div class="fields">
+            <table>
+                <tr>
+                    <td>Matricule</td>
+                    <td id="d-mat">2441000065</td>
+                </tr>
+                <tr>
+                    <td>Noms</td>
+                    <td id="d-nom">MWAMBA KITENGE</td>
+                </tr>
+                <tr>
+                    <td>Promotion</td>
+                    <td id="d-prom">L3-LMD-SIC-026</td>
+                </tr>
+            </table>
+        </div>
+
+        <hr />
+
+        <table class="info-table">
+            <tr>
+                <td>Motif</td>
+                <td id="d-motif">FRAIS ACADEMIQUE/TOTALITE</td>
+            </tr>
+            <tr>
+                <td>Banque</td>
+                <td id="d-banque">65101-01001437913-84 RAWBANK</td>
+            </tr>
+        </table>
+        <div class="montant">
+            <span>Montant a payer</span>
+            <span class="mv" id="d-montant">315 USD</span>
+        </div>
+
+        <div class="qr-zone">
+            <div class="qr-frame" id="qr-container"></div>
+        </div>
+
+        <div class="foot"></div>
+    </div>
+
+    <script>
+        const data = {
+            ref: "237-93D-EF2-06", mat: "2441000065",
+            nom: "MWAMBA KITENGE", prom: "L3-LMD-SIC-026",
+            motif: "FRAIS ACADEMIQUE/TOTALITE",
+            banque: "65101-01001437913-84 RAWBANK", montant: "315"
+        };
+
+        Object.entries(data).forEach(([ k, v ]) => {
+            const el = document.getElementById('d-' + k);
+            if (el) el.textContent = k === 'montant' ? v + ' USD' : v;
+        });
+
+        new QRCode(document.getElementById("qr-container"), {
+            text: `${ data.ref }|${ data.mat }|${ data.nom }|${ data.prom }`,
+            width: 90, height: 90,
+            colorDark: "#000000", colorLight: "#cceeff"
+        });
+    </script>
+</body>
+
+</html>
